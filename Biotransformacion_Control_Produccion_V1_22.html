@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biotransformación SAS — Control de Producción V1.20</title>
+<style>
+:root{
+  --bg:#f3f6fa;--surface:#fff;--surface2:#f8fafc;--text:#172033;--muted:#687386;
+  --primary:#155eef;--primary2:#0b4cc2;--success:#16a34a;--warning:#d97706;--danger:#dc2626;
+  --border:#e4e9f0;--shadow:0 8px 24px rgba(22,34,51,.07);--radius:16px;
+}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{display:flex;min-height:100vh}.sidebar{width:245px;background:#111827;color:#fff;padding:18px 14px;position:fixed;inset:0 auto 0 0;z-index:20;transition:.2s}
+.brand{display:flex;gap:11px;align-items:center;padding:8px 8px 20px}.brand-logo{width:40px;height:40px;border-radius:11px;background:#fff;display:grid;place-items:center;overflow:hidden;color:#155eef;font-weight:900}.brand-logo img{width:100%;height:100%;object-fit:contain}.brand-name{font-weight:800;line-height:1.05}.brand-name small{display:block;color:#9ca3af;font-weight:500;margin-top:4px}
+.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#cbd5e1;text-align:left;padding:11px 12px;border-radius:10px;display:flex;gap:11px;align-items:center;font-weight:650}.nav button:hover,.nav button.active{background:#1f2937;color:#fff}.nav .ico{width:22px;text-align:center;font-size:17px}
+.side-bottom{position:absolute;left:14px;right:14px;bottom:16px;color:#9ca3af;font-size:11px;line-height:1.5}
+.main{margin-left:245px;flex:1;min-width:0}.topbar{height:70px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:10}.top-title{font-weight:800}.top-actions{display:flex;align-items:center;gap:10px}.db-status{font-size:12px;color:var(--success);font-weight:700}.content{padding:24px 28px 42px;max-width:1700px;margin:auto}
+.page{display:none}.page.active{display:block}.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}.page-head h1{margin:0;font-size:27px}.page-head p{margin:5px 0 0;color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:#fff;color:var(--text);padding:10px 14px;border-radius:10px;font-weight:700;display:inline-flex;align-items:center;gap:7px}.btn:hover{filter:brightness(.98);box-shadow:0 2px 8px rgba(0,0,0,.05)}.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}.btn.success{background:var(--success);border-color:var(--success);color:#fff}.btn.danger{color:var(--danger);border-color:#fecaca;background:#fff}.btn.ghost{background:transparent}.btn.small{padding:7px 10px;font-size:12px}.btn:disabled{opacity:.45;cursor:not-allowed}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:18px}.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}.kpi{padding:18px}.kpi .label{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}.kpi .value{font-size:28px;font-weight:850;margin-top:7px}.kpi .sub{font-size:12px;color:var(--muted);margin-top:5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.panel{padding:18px}.panel h3{margin:0 0 14px;font-size:16px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.input,.select,.textarea{width:100%;border:1px solid #d8dee8;background:#fff;border-radius:10px;padding:10px 11px;outline:none}.input:focus,.select:focus,.textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(21,94,239,.1)}.textarea{min-height:90px;resize:vertical}.field{display:grid;gap:6px}.field label{font-size:12px;color:var(--muted);font-weight:750}.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}.formgrid.three{grid-template-columns:repeat(3,1fr)}.full{grid-column:1/-1}
+.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:12px}.table{width:100%;border-collapse:collapse;min-width:760px}.table th,.table td{padding:11px 12px;border-bottom:1px solid var(--border);text-align:left;font-size:13px;white-space:nowrap}.table th{background:var(--surface2);color:#566174;font-size:11px;text-transform:uppercase;letter-spacing:.04em}.table tr:last-child td{border-bottom:0}.table tr:hover td{background:#fbfcfe}.badge{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800;background:#eef2f7;color:#526071}.badge.ok{background:#dcfce7;color:#166534}.badge.off{background:#f1f5f9;color:#64748b}.badge.warn{background:#fef3c7;color:#92400e}
+.production-board{display:grid;gap:18px}.mesa{padding:16px;overflow:hidden}.mesa-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.mesa-title{font-size:18px;font-weight:850}.mesa-meta{font-size:12px;color:var(--muted)}.people-grid{display:grid;grid-template-columns:repeat(var(--people-cols,5),minmax(0,1fr));gap:clamp(6px,1vw,12px);width:100%}.person{min-width:0;border:1px solid var(--border);background:#fff;border-radius:15px;padding:clamp(7px,1vw,12px);text-align:center;transition:.15s;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.04);overflow:hidden}.person:hover{transform:translateY(-2px);border-color:#bfd1f6;box-shadow:0 10px 24px rgba(21,94,239,.11)}.avatar{width:var(--avatar-size,86px);height:var(--avatar-size,86px);max-width:100%;border-radius:50%;margin:0 auto 8px;background:#eaf0fb;display:grid;place-items:center;overflow:hidden;font-size:clamp(17px,2vw,25px);font-weight:850;color:#31528b}.avatar img{width:100%;height:100%;object-fit:cover}.person .name{font-weight:800;font-size:clamp(11px,1.1vw,14px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.person .small{color:var(--muted);font-size:clamp(9px,.9vw,11px);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.person .person-total{font-size:clamp(10px,1vw,12px);margin-top:7px;font-weight:750}.person .kg{font-size:clamp(9px,.9vw,11px);color:var(--muted);margin-top:2px}.fill-level-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.fill-level-btn{border:2px solid var(--border);background:#fff;border-radius:14px;padding:13px 10px;text-align:center;font-weight:850;cursor:pointer;transition:.12s}.fill-level-btn:hover{border-color:#bfd1f6;transform:translateY(-1px)}.fill-level-btn.selected{border-color:var(--primary);background:#eef4ff;color:var(--primary);box-shadow:0 0 0 3px rgba(21,94,239,.08)}.fill-level-btn .pct{font-size:20px;display:block}.fill-level-btn .kgv{font-size:11px;color:var(--muted);margin-top:3px}.bucket-visual{width:170px;height:150px;margin:4px auto 10px;display:grid;place-items:center}.bucket-visual svg{width:150px;height:140px;overflow:visible}.fill-help{font-size:12px;color:var(--muted);text-align:center;line-height:1.45}.fill-selected{margin-top:12px;padding:11px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);text-align:center;font-size:13px}.color-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}.color-btn{min-height:116px;border:1px solid var(--border);border-top:4px solid var(--product-color,#94a3b8);background:linear-gradient(180deg,#fff 0%,#f8fafc 100%);border-radius:15px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;font-weight:850;box-shadow:0 4px 12px rgba(0,0,0,.04);transition:.12s;cursor:pointer;padding:10px}.color-btn:hover{transform:translateY(-2px);box-shadow:0 9px 20px rgba(0,0,0,.08)}.color-btn:active{transform:scale(.97)}.color-dot{width:42px;height:42px;border-radius:50%;border:1px solid rgba(0,0,0,.08)}.color-btn .count{font-size:12px;color:var(--muted)}.quick-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.mini{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px}.mini .v{font-size:21px;font-weight:850}.mini .l{font-size:11px;color:var(--muted);margin-top:2px}.selected-person{display:flex;align-items:center;gap:14px}.selected-person .avatar{margin:0;width:76px;height:76px}.back{margin-bottom:14px}
+.bar-chart{display:grid;gap:10px}.bar-row{display:grid;grid-template-columns:115px 1fr 60px;gap:8px;align-items:center;font-size:12px}.bar{height:12px;background:#e8edf4;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--primary);border-radius:99px}.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--muted)}.legend span{display:flex;align-items:center;gap:5px}.legend b{width:9px;height:9px;border-radius:50%;display:block}
+.settings{display:grid;grid-template-columns:260px 1fr;gap:16px}.setting-menu{padding:8px}.setting-menu button{width:100%;text-align:left;border:0;background:transparent;padding:11px;border-radius:9px;font-weight:700;color:var(--muted)}.setting-menu button.active,.setting-menu button:hover{background:#eef4ff;color:var(--primary)}.setting-pane{padding:20px}
+.modal-back{position:fixed;inset:0;background:rgba(15,23,42,.48);display:none;align-items:center;justify-content:center;z-index:100;padding:18px}.modal-back.show{display:flex}.modal{background:#fff;width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:18px;box-shadow:0 25px 70px rgba(0,0,0,.2)}.modal-head{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}.modal-head h2{font-size:18px;margin:0}.modal-body{padding:20px}.modal-foot{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}.close{border:0;background:transparent;font-size:23px;color:var(--muted)}
+.toast{position:fixed;right:22px;bottom:22px;z-index:200;background:#111827;color:#fff;padding:12px 15px;border-radius:11px;box-shadow:0 12px 30px rgba(0,0,0,.2);font-size:13px;font-weight:750;display:none}.toast.show{display:block;animation:toast .25s ease}@keyframes toast{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.empty{padding:36px;text-align:center;color:var(--muted)}.empty strong{display:block;color:var(--text);font-size:15px;margin-bottom:5px}.logo-preview{width:180px;height:100px;border:1px dashed #cdd5e1;border-radius:12px;display:grid;place-items:center;overflow:hidden;background:#f8fafc}.logo-preview img{max-width:100%;max-height:100%;object-fit:contain}
+.report-company{display:flex;align-items:center;gap:16px;padding-bottom:16px;margin-bottom:18px;border-bottom:1px solid var(--border)}.report-company-logo{width:86px;height:64px;border:1px solid var(--border);border-radius:10px;background:#fff;display:grid;place-items:center;overflow:hidden;flex:0 0 86px}.report-company-logo img{width:100%;height:100%;object-fit:contain}.report-company-fallback{font-size:22px;font-weight:900;color:var(--primary)}.report-company h1{margin:0;font-size:28px;line-height:1.1}.report-company p{margin:5px 0 0;color:var(--muted);font-size:12px}.report-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}.report-title{font-size:22px;font-weight:850}.report-sub{color:var(--muted);font-size:12px;margin-top:5px}.right{text-align:right}.print-only{display:none}
+@media(max-width:900px){.people-grid{grid-template-columns:repeat(min(var(--people-cols,5),3),minmax(0,1fr))}.mesa{padding:12px}}@media(max-width:600px){.people-grid{grid-template-columns:repeat(min(var(--people-cols,5),2),minmax(0,1fr));gap:7px}.person{padding:7px}.avatar{width:56px;height:56px}}@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.grid2,.settings{grid-template-columns:1fr}.sidebar{width:215px}.main{margin-left:215px}.color-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.sidebar{position:fixed;transform:translateX(-100%)}.sidebar.open{transform:none}.main{margin-left:0}.topbar{padding:0 14px}.content{padding:18px 14px}.kpis{grid-template-columns:repeat(2,1fr)}.formgrid,.formgrid.three,.grid3{grid-template-columns:1fr}.color-grid{grid-template-columns:1fr 1fr}.menu-btn{display:inline-flex!important}.people-grid{grid-template-columns:repeat(2,1fr)}}
+.menu-btn{display:none}
+@media print{
+  body{background:#fff}.sidebar,.topbar,.no-print,.modal-back,.toast{display:none!important}.main{margin:0}.content{padding:0}.page{display:none!important}.page.print-target{display:block!important}.print-only{display:block}.card{box-shadow:none}.report-head{margin-bottom:18px}
+}
+.color-btn.is-saving{opacity:.65;pointer-events:none;transform:scale(.98)}
+
+.collab-analysis-empty{padding:18px;text-align:center;color:var(--muted)}
+@media(max-width:760px){#collaboratorAnalysis .page-head{display:block}.collab-analysis-kpi{min-width:0}}
+
+.performance-profile{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--surface2)}
+.performance-profile .photo{width:100px;height:100px;border-radius:50%;overflow:hidden;background:#eaf0fb;display:grid;place-items:center;font-size:27px;font-weight:850;color:#31528b}
+.performance-profile .photo img{width:100%;height:100%;object-fit:cover}
+.performance-profile .name{font-size:23px;font-weight:850}.performance-profile .rank{font-size:14px;font-weight:800;color:var(--primary);margin-top:4px}
+.performance-profile .metrics{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px}.performance-profile .metric b{font-size:17px}.performance-profile .metric span{display:block;color:var(--muted);font-size:11px}
+.rank-first{font-weight:900}.rank-current{background:#eef4ff!important}
+@media(max-width:760px){.performance-profile{grid-template-columns:1fr;text-align:center}.performance-profile .photo{margin:auto}.performance-profile .metrics{justify-content:center}.performance-profile .name{font-size:19px}}
+
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-logo" id="brandLogo"><span>BT</span></div>
+    <div class="brand-name">Biotransformación SAS<small>Control de Producción · V1.22 - Ing. E.Conde</small></div>
+  </div>
+  <nav class="nav">
+    <button data-page="dashboard" class="active"><span class="ico">▦</span>Dashboard</button>
+    <button data-page="produccion"><span class="ico">🏭</span>Producción en vivo</button>
+    <button data-page="colaboradores"><span class="ico">◉</span>Colaboradores</button>
+    <button data-page="mesas"><span class="ico">▤</span>Mesas</button>
+    <button data-page="productos"><span class="ico">●</span>Tipos de balde</button>
+    <button data-page="reportes"><span class="ico">▧</span>Reportes</button>
+    <button data-page="estadisticas"><span class="ico">◒</span>Estadísticas</button>
+    <button data-page="auditoria"><span class="ico">◷</span>Auditoría</button>
+    <button data-page="configuracion"><span class="ico">⚙</span>Configuración</button>
+  </nav>
+  <div class="side-bottom">Aplicación local · Datos persistentes en este navegador<br>Realice respaldos periódicos.</div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div style="display:flex;align-items:center;gap:12px">
+    <button class="btn small menu-btn" onclick="toggleSidebar()">☰</button>
+    <div class="top-title" id="topTitle">Dashboard</div>
+  </div>
+  <div class="top-actions"><span class="db-status" id="dbStatus">● Base local lista</span><button class="btn small" onclick="openBackup()">Respaldo</button></div>
+</header>
+
+<div class="content">
+<section id="page-dashboard" class="page active">
+  <div class="page-head"><div><h1>Dashboard</h1><p>Resumen operativo de producción de baldes.</p></div><div class="actions"><button class="btn" onclick="setPage('produccion')">🏭 Registrar producción</button></div></div>
+  <div class="kpis" id="dashKpis"></div>
+  <div class="grid2">
+    <div class="card panel"><h3>Producción por tipo de balde — hoy</h3><div id="dashColors"></div></div>
+    <div class="card panel"><h3>Top colaboradores — hoy</h3><div id="dashPeople"></div></div>
+  </div>
+  <div class="card panel" style="margin-top:16px"><h3>Producción por mesa — hoy</h3><div id="dashMesas"></div></div>
+</section>
+
+<section id="page-produccion" class="page">
+  <div class="page-head"><div><h1>Producción en vivo</h1><p>Seleccione la mesa y la colaboradora. Cada clic sobre un balde registra +1.</p></div>
+    <div class="actions"><input id="liveDate" type="date" class="input" style="width:auto" onchange="renderProduction()"><button class="btn" onclick="setToday()">Hoy</button></div>
+  </div>
+  <div class="card panel" style="margin-bottom:16px">
+    <div class="toolbar"><span class="badge ok">● Guardado inmediato</span><span class="badge">1 balde ≈ peso configurado</span></div>
+  </div>
+  <div id="productionBoard" class="production-board"></div>
+</section>
+
+<section id="page-colaboradores" class="page">
+  <div class="page-head"><div><h1>Colaboradores</h1><p>Maestro de personal con fotografía y asignación de mesa.</p></div><button class="btn primary" onclick="openEmployeeModal()">＋ Nuevo colaborador</button></div>
+  <div class="card panel"><div class="toolbar"><input id="employeeSearch" class="input" placeholder="Buscar por nombre, código o documento..." oninput="renderEmployees()"><select id="employeeStatus" class="select" style="max-width:180px" onchange="renderEmployees()"><option value="">Todos</option><option value="Activo">Activos</option><option value="Inactivo">Inactivos</option></select></div><div class="table-wrap"><table class="table"><thead><tr><th>Foto</th><th>Código</th><th>Colaborador</th><th>Mesa</th><th>Estado</th><th>Producción hoy</th><th>Acciones</th></tr></thead><tbody id="employeeTable"></tbody></table></div></div>
+</section>
+
+<section id="page-mesas" class="page">
+  <div class="page-head"><div><h1>Mesas de trabajo</h1><p>Configure la distribución visual de la planta.</p></div><button class="btn primary" onclick="openMesaModal()">＋ Nueva mesa</button></div>
+  <div class="card panel"><div class="table-wrap"><table class="table"><thead><tr><th>Orden</th><th>Código</th><th>Nombre</th><th>Descripción</th><th>Colaboradoras</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="mesaTable"></tbody></table></div></div>
+</section>
+
+<section id="page-productos" class="page">
+  <div class="page-head"><div><h1>Tipos de balde</h1><p>Catálogo de productos y peso aproximado por unidad.</p></div><button class="btn primary" onclick="openProductModal()">＋ Nuevo tipo</button></div>
+  <div class="card panel"><div class="table-wrap"><table class="table"><thead><tr><th>Visual</th><th>Código</th><th>Tipo</th><th>Peso aprox.</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="productTable"></tbody></table></div></div>
+</section>
+
+<section id="page-reportes" class="page">
+  <div class="page-head"><div><h1>Reportes</h1><p>Filtre la información y genere vista de reporte, Excel/CSV o PDF mediante impresión.</p></div><div class="actions"><button class="btn" onclick="exportCSV()">Excel / CSV</button><button class="btn primary" onclick="printReport()">Generar PDF / Imprimir</button></div></div>
+  <div class="card panel no-print">
+    <div class="formgrid three">
+      <div class="field"><label>Desde</label><input id="rFrom" type="date" class="input"></div><div class="field"><label>Hasta</label><input id="rTo" type="date" class="input"></div>
+      <div class="field"><label>Colaborador</label><select id="rEmployee" class="select"></select></div><div class="field"><label>Tipo de balde</label><select id="rProduct" class="select"></select></div>
+      <div class="field"><label>Mesa</label><select id="rMesa" class="select"></select></div>
+    </div>
+    <div class="actions" style="margin-top:14px"><button class="btn primary" onclick="renderReport();renderCollaboratorAnalysis();initPerformanceReview();initPerformanceReview()">Aplicar filtros</button><button class="btn" onclick="resetReport()">Limpiar</button></div>
+  </div>
+  <div id="reportArea" class="card panel" style="margin-top:16px"></div>
+  <div id="collaboratorAnalysis" class="card panel" style="margin-top:16px">
+
+<div id="performanceReview" class="card panel" style="margin-top:16px">
+  <div class="page-head" style="margin-bottom:14px">
+    <div>
+      <h2 style="margin:0">Revisión de performance</h2>
+      <p>Comparativo individual frente al resto de colaboradores para apoyar la reunión de revisión de desempeño.</p>
+    </div>
+  </div>
+  <div class="formgrid">
+    <div class="field">
+      <label>Colaborador a revisar</label>
+      <select id="prEmployee" class="select"></select>
+    </div>
+    <div class="field">
+      <label>Ordenar ranking por</label>
+      <select id="prMetric" class="select">
+        <option value="buckets">Baldes producidos</option>
+        <option value="speed">Velocidad promedio</option>
+        <option value="kg">Kilos producidos</option>
+      </select>
+    </div>
+  </div>
+  <div id="prProfile" style="margin-top:16px"></div>
+  <div class="table-wrap" style="margin-top:16px">
+    <table class="table">
+      <thead><tr>
+        <th>Ranking</th><th>Foto</th><th>Colaborador</th><th>Baldes</th><th>Kilos</th><th>Velocidad</th><th>Comparación</th>
+      </tr></thead>
+      <tbody id="prTable"></tbody>
+    </table>
+  </div>
+  <div id="prNote" class="report-sub" style="margin-top:12px"></div>
+</div>
+
+    <div class="page-head" style="margin-bottom:14px"><div><h2 style="margin:0">Análisis por colaborador</h2><p>Producción acumulada, peso procesado y velocidad promedio dentro del rango de fechas seleccionado.</p></div></div>
+    <div class="kpis" id="collabAnalysisKpis"></div>
+    <div class="table-wrap" style="margin-top:16px"><table class="table"><thead><tr><th>Colaborador</th><th>Código</th><th>Baldes</th><th>Kilos</th><th>Toneladas</th><th>Horas observadas</th><th>Velocidad promedio</th><th>Promedio diario</th></tr></thead><tbody id="collabAnalysisTable"></tbody></table></div>
+    <div id="collabAnalysisNote" class="report-sub" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<section id="page-estadisticas" class="page">
+  <div id="statsCompanyHeader"></div>
+  <div class="page-head"><div><h1>Estadísticas</h1><p>Indicadores y distribución de la producción registrada.</p></div></div>
+  <div class="kpis" id="statsKpis"></div>
+  <div class="grid2"><div class="card panel"><h3>Producción por día — últimos 14 días</h3><div id="dailyChart"></div></div><div class="card panel"><h3>Participación por tipo de balde</h3><div id="statsColors"></div></div></div>
+</section>
+
+<section id="page-auditoria" class="page">
+  <div class="page-head"><div><h1>Auditoría</h1><p>Historial de altas, cambios, eliminaciones y correcciones.</p></div><button class="btn danger" onclick="clearAudit()">Limpiar auditoría</button></div>
+  <div class="card panel"><div class="table-wrap"><table class="table"><thead><tr><th>Fecha/hora</th><th>Acción</th><th>Entidad</th><th>Registro</th><th>Detalle</th></tr></thead><tbody id="auditTable"></tbody></table></div></div>
+</section>
+
+<section id="page-configuracion" class="page">
+  <div class="page-head"><div><h1>Configuración</h1><p>Empresa, logo, respaldos y mantenimiento.</p></div></div>
+  <div class="settings">
+    <div class="card setting-menu">
+      <button class="active" onclick="showSetting('empresa',this)">Empresa y logo</button>
+      <button onclick="showSetting('datos',this)">Datos y respaldo</button>
+      <button onclick="showSetting('operacion',this)">Operación</button>
+      <button onclick="showSetting('mantenimiento',this)">Mantenimiento</button>
+    </div>
+    <div class="card setting-pane" id="settingPane"></div>
+  </div>
+</section>
+</div>
+</main>
+</div>
+
+<div class="modal-back" id="modalBack"><div class="modal"><div class="modal-head"><h2 id="modalTitle">Formulario</h2><button class="close" onclick="closeModal()">×</button></div><div class="modal-body" id="modalBody"></div><div class="modal-foot" id="modalFoot"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const DB_NAME='BT_PRODUCCION_V1'; const DB_VERSION=6;
+let db=null, state={page:'dashboard', selectedEmployee:null, setting:'empresa', lastAction:null};
+const stores=['colaboradores','mesas','productos','produccion','auditoria','config'];
+const defaultProducts=[
+ {id:'p1',codigo:'IC-GRD',nombre:'Incoloro Grd.',peso:20,color:'#dce7f5',estado:'Activo',orden:1},
+ {id:'p2',codigo:'IC-PEQ',nombre:'Incoloro Peq.',peso:20,color:'#c8d5e8',estado:'Activo',orden:2},
+ {id:'p3',codigo:'NEG',nombre:'Negro',peso:20,color:'#22252b',estado:'Activo',orden:3},
+ {id:'p4',codigo:'VER',nombre:'Verde',peso:20,color:'#32a852',estado:'Activo',orden:4},
+ {id:'p5',codigo:'AZU',nombre:'Azul',peso:20,color:'#2783d8',estado:'Activo',orden:5},
+ {id:'p6',codigo:'REV',nombre:'Revoltillo',peso:20,color:'#a87845',estado:'Activo',orden:6}
+];
+const defaultTables=[{id:'m1',codigo:'M01',nombre:'Mesa 1',descripcion:'Mesa de producción 1',orden:1,estado:'Activo'},{id:'m2',codigo:'M02',nombre:'Mesa 2',descripcion:'Mesa de producción 2',orden:2,estado:'Activo'}];
+function uid(p='id'){return p+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8)}
+function today(){return new Date().toISOString().slice(0,10)}
+function fmt(n){return Number(n||0).toLocaleString('es-CO')}
+function kg(n){return fmt(Math.round(n*100)/100)+' kg'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+function initials(n){return String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()}
+function openDB(){
+ return new Promise((res,rej)=>{
+  if(!window.indexedDB){rej(new Error('Este navegador no permite IndexedDB.'));return}
+  const r=indexedDB.open(DB_NAME,DB_VERSION);
+  r.onupgradeneeded=e=>{
+   const d=e.target.result;
+   stores.forEach(s=>{
+    if(!d.objectStoreNames.contains(s)){
+     const os=d.createObjectStore(s,{keyPath:'id'});
+     if(s==='produccion'){os.createIndex('fecha','fecha');os.createIndex('colaboradorId','colaboradorId');os.createIndex('productoId','productoId');os.createIndex('mesaId','mesaId');}
+     if(s==='auditoria')os.createIndex('fechaHora','fechaHora');
+    }
+   });
+  };
+  r.onblocked=()=>rej(new Error('La base de datos está siendo usada por otra ventana. Cierre la otra ventana de la aplicación y vuelva a intentarlo.'));
+  r.onsuccess=()=>{db=r.result;db.onversionchange=()=>db.close();res(db)};
+  r.onerror=()=>rej(r.error||new Error('No se pudo abrir la base de datos local.'));
+ });
+}
+function ensureDB(){if(!db)throw new Error('La base de datos aún no está lista. Espere un momento y vuelva a intentarlo.');return db}
+function all(store){return new Promise((res,rej)=>{try{ensureDB();const r=db.transaction(store,'readonly').objectStore(store).getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error||new Error('No se pudo leer '+store));}catch(e){rej(e)}})}
+function get(store,id){return new Promise((res,rej)=>{try{ensureDB();const r=db.transaction(store,'readonly').objectStore(store).get(id);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error||new Error('No se pudo consultar '+store));}catch(e){rej(e)}})}
+function put(store,obj){return new Promise((res,rej)=>{try{ensureDB();const tx=db.transaction(store,'readwrite');const os=tx.objectStore(store);const r=os.put(obj);let requestDone=false,transactionDone=false,result=obj; r.onsuccess=()=>{requestDone=true}; r.onerror=()=>rej(r.error||new Error('No se pudo guardar el registro en '+store)); tx.oncomplete=()=>{transactionDone=true;res(result)}; tx.onerror=()=>rej(tx.error||new Error('La transacción de '+store+' falló')); tx.onabort=()=>rej(tx.error||new Error('La transacción de '+store+' fue cancelada'));}catch(e){rej(e)}})}
+function del(store,id){return new Promise((res,rej)=>{try{ensureDB();const tx=db.transaction(store,'readwrite');const r=tx.objectStore(store).delete(id);r.onerror=()=>rej(r.error||new Error('No se pudo eliminar el registro de '+store));tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error||new Error('La transacción de '+store+' falló'));tx.onabort=()=>rej(tx.error||new Error('La transacción de '+store+' fue cancelada'));}catch(e){rej(e)}})}
+async function audit(action,entity,id,detail,before=null,after=null){
+ await put('auditoria',{id:uid('aud'),fechaHora:new Date().toISOString(),accion:action,entidad:entity,registroId:id,detalle,antes:before,despues:after});
+}
+async function seed(){
+ if((await all('productos')).length===0)for(const p of defaultProducts)await put('productos',p);
+ if((await all('mesas')).length===0)for(const m of defaultTables)await put('mesas',m);
+ if(!(await get('config','general')))await put('config',{id:'general',empresa:'Biotransformación SAS',logo:'',pesoGlobal:20,sonido:false});
+}
+async function init(){
+ try{await openDB();await seed();document.getElementById('dbStatus').textContent='● Base local lista';setDefaults();await renderAll()}
+ catch(e){document.getElementById('dbStatus').textContent='⚠ Error de base local';console.error(e)}
+}
+function setDefaults(){
+ const d=today();document.getElementById('liveDate').value=d;
+ document.getElementById('rFrom').value=d;document.getElementById('rTo').value=d;
+}
+function setPage(page){
+ state.page=page; document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+page).classList.add('active');
+ document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));
+ const names={dashboard:'Dashboard',produccion:'Producción en vivo',colaboradores:'Colaboradores',mesas:'Mesas',productos:'Tipos de balde',reportes:'Reportes',estadisticas:'Estadísticas',auditoria:'Auditoría',configuracion:'Configuración'};
+ document.getElementById('topTitle').textContent=names[page]; if(innerWidth<760)document.getElementById('sidebar').classList.remove('open');renderPage(page);
+}
+async function renderAll(){await renderPage(state.page);await updateBrand()}
+async function renderPage(p){
+ if(p==='dashboard')return renderDashboard(); if(p==='produccion')return renderProduction();if(p==='colaboradores')return renderEmployees();if(p==='mesas')return renderMesas();if(p==='productos')return renderProducts();if(p==='reportes')return initReport();if(p==='estadisticas')return renderStats();if(p==='auditoria')return renderAudit();if(p==='configuracion')return renderSettings(state.setting)
+}
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open')}
+async function updateBrand(){const c=await get('config','general');const el=document.getElementById('brandLogo');el.innerHTML=c?.logo?`<img src="${c.logo}">`:'<span>BT</span>'}
+async function todayProduction(){
+ const ps=await all('produccion'), d=today();return ps.filter(x=>x.fecha===d)
+}
+async function maps(){const [es,ms,pr]=await Promise.all([all('colaboradores'),all('mesas'),all('productos')]);return {es,ms,pr,em:Object.fromEntries(es.map(x=>[x.id,x])),mm:Object.fromEntries(ms.map(x=>[x.id,x])),pm:Object.fromEntries(pr.map(x=>[x.id,x]))}}
+async function renderDashboard(){
+ const {es,ms,pr,em,mm,pm}=await maps(), p=await todayProduction();const total=p.length,totalKg=p.reduce((a,x)=>a+x.pesoEstimado,0),active=es.filter(x=>x.estado==='Activo').length;
+ const byColor={};p.forEach(x=>byColor[x.productoId]=(byColor[x.productoId]||0)+1);
+ const byE={};p.forEach(x=>byE[x.colaboradorId]=(byE[x.colaboradorId]||0)+1);
+ const byM={};p.forEach(x=>byM[x.mesaId]=(byM[x.mesaId]||0)+1);
+ const best=Object.entries(byE).sort((a,b)=>b[1]-a[1])[0];
+ document.getElementById('dashKpis').innerHTML=[
+  ['Baldes hoy',fmt(total),'Registros individuales'],['Kg aprox.',kg(totalKg),'Peso estimado'],['Colaboradores activos',fmt(active),'Maestro de personal'],['Mesas activas',fmt(ms.filter(x=>x.estado==='Activo').length),'Distribución actual'],['Mejor colaboradora',best?esc(em[best[0]]?.nombreCompleto||'—'):'—',best?fmt(best[1])+' baldes':'Sin producción']
+ ].map(x=>`<div class="card kpi"><div class="label">${x[0]}</div><div class="value">${x[1]}</div><div class="sub">${x[2]}</div></div>`).join('');
+ const max=Math.max(1,...Object.values(byColor));
+ document.getElementById('dashColors').innerHTML=pr.filter(x=>x.estado==='Activo').sort((a,b)=>a.orden-b.orden).map(x=>`<div class="bar-row"><span>${esc(x.nombre)}</span><div class="bar"><i style="width:${(byColor[x.id]||0)/max*100}%"></i></div><b>${fmt(byColor[x.id]||0)}</b></div>`).join('')||'<div class="empty">Sin producción hoy.</div>';
+ const people=Object.entries(byE).sort((a,b)=>b[1]-a[1]).slice(0,10);document.getElementById('dashPeople').innerHTML=people.length?people.map(([id,n],i)=>`<div class="bar-row"><span>${i+1}. ${esc(em[id]?.nombreCompleto||'—')}</span><div class="bar"><i style="width:${n/(people[0]?.[1]||1)*100}%"></i></div><b>${fmt(n)}</b></div>`).join(''):'<div class="empty">Sin producción hoy.</div>';
+ document.getElementById('dashMesas').innerHTML=ms.filter(x=>x.estado==='Activo').sort((a,b)=>a.orden-b.orden).map(m=>`<div class="bar-row"><span>${esc(m.nombre)}</span><div class="bar"><i style="width:${(byM[m.id]||0)/Math.max(1,total)*100}%"></i></div><b>${fmt(byM[m.id]||0)}</b></div>`).join('')||'<div class="empty">No hay mesas configuradas.</div>';
+}
+async function renderProduction(){
+ const {es,ms,pr,em,mm,pm}=await maps();const date=document.getElementById('liveDate').value||today();const ps=(await all('produccion')).filter(x=>x.fecha===date);
+ const activeE=es.filter(x=>x.estado==='Activo');
+ const board=document.getElementById('productionBoard');
+ const mesas=ms.filter(x=>x.estado==='Activo').sort((a,b)=>a.orden-b.orden);
+ board.innerHTML=mesas.map(m=>{
+   const people=activeE.filter(e=>e.mesaId===m.id);
+   const mp=ps.filter(x=>x.mesaId===m.id);
+   const total=mp.length,k=mp.reduce((a,x)=>a+x.pesoEstimado,0);
+   const cols=people.length<=4?people.length:people.length<=10?5:people.length<=15?5:6;
+   const avatar=people.length<=4?86:people.length<=8?72:people.length<=12?62:people.length<=18?54:48;
+   return `<div class="card mesa"><div class="mesa-head"><div><div class="mesa-title">${esc(m.nombre)}</div><div class="mesa-meta">${people.length} colaboradora(s) · ${fmt(total)} baldes · ${kg(k)} aprox.</div></div><span class="badge ok">● Activa</span></div>
+   <div class="people-grid" data-count="${people.length}" style="--people-cols:${cols};--avatar-size:${avatar}px">${people.length?people.map(e=>personCard(e,ps,pm)).join(''):'<div class="empty" style="grid-column:1/-1">No hay colaboradoras activas asignadas a esta mesa.</div>'}</div></div>`
+ }).join('')||'<div class="card empty"><strong>No hay mesas activas.</strong>Configure las mesas y asigne colaboradoras.</div>';
+}
+function personCard(e,ps,pm){
+ const rows=ps.filter(x=>x.colaboradorId===e.id),total=rows.length,w=rows.reduce((a,x)=>a+x.pesoEstimado,0);
+ return `<div class="person" onclick="openQuick('${e.id}')"><div class="avatar">${e.foto?`<img src="${e.foto}">`:initials(e.nombreCompleto)}</div><div class="name">${esc(e.nombre)}</div><div class="small">${esc(e.codigo||'')} · ${esc(e.estado)}</div><div class="person-total">${fmt(total)} baldes</div><div class="kg">${kg(w)} aprox.</div></div>`
+}
+async function openQuick(id){
+  try{
+    ensureDB();
+    const employeeId=String(id||'').trim();
+    state.selectedEmployee=employeeId;
+    const {es,ms,pr,em,mm,pm}=await maps();
+    const e=em[employeeId];
+    if(!e) throw new Error('La colaboradora seleccionada no existe en el maestro.');
+    const date=document.getElementById('liveDate')?.value||today();
+    const allP=(await all('produccion')).filter(x=>x.fecha===date&&x.colaboradorId===employeeId);
+    const last=allP.slice().sort((a,b)=>String(b.fechaHora||b.fecha+'T'+b.hora).localeCompare(String(a.fechaHora||a.fecha+'T'+a.hora)))[0];
+    const total=allP.reduce((a,x)=>a+Number(x.cantidad||1),0);
+    const totalKg=allP.reduce((a,x)=>a+Number(x.pesoEstimado||x.pesoUnitarioAplicado||0),0);
+    const counts={}; const kgByColor={};
+    allP.forEach(x=>{
+      const key=String(x.productoId||'');
+      counts[key]=(counts[key]||0)+Number(x.cantidad||1);
+      kgByColor[key]=(kgByColor[key]||0)+Number(x.pesoEstimado||x.pesoUnitarioAplicado||0);
+    });
+    const products=pr.filter(x=>x.estado==='Activo').sort((a,b)=>a.orden-b.orden);
+    const modal=document.getElementById('modalBack');
+    modal.classList.add('show');
+    document.getElementById('modalTitle').textContent='Producción rápida — '+e.nombre;
+    document.getElementById('modalBody').innerHTML=`
+      <div class="selected-person"><div class="avatar">${e.foto?`<img src="${e.foto}">`:initials(e.nombreCompleto)}</div><div><div style="font-size:20px;font-weight:850">${esc(e.nombreCompleto)}</div><div style="color:var(--muted);font-size:12px">${esc(mm[e.mesaId]?.nombre||'Sin mesa')}</div></div></div>
+      <div class="quick-summary" style="margin-top:18px">
+        <div class="mini"><div class="v" id="qTotal">${fmt(total)}</div><div class="l">Baldes hoy</div></div>
+        <div class="mini"><div class="v" id="qKg">${kg(totalKg)}</div><div class="l">Kg totales aprox.</div></div>
+        <div class="mini"><div class="v" id="qLast">${last?esc(pm[last.productoId]?.nombre||'—'):'—'}</div><div class="l">Último registro</div></div>
+      </div>
+      <div style="margin-top:14px;margin-bottom:8px;font-size:13px;font-weight:800">Seleccione el color del balde completado</div>
+      <div class="color-grid" id="quickColorGrid">
+        ${products.map(p=>`<button type="button" class="color-btn" style="--product-color:${esc(p.color||'#94a3b8')}" data-action="register-bucket" data-employee-id="${esc(e.id)}" data-product-id="${esc(p.id)}">
+          <span class="color-dot" style="background:${esc(p.color)}"></span>
+          <span>${esc(p.nombre)}</span>
+          <span class="count" id="qc_${esc(p.id)}">${fmt(counts[p.id]||0)} baldes · ${kg(kgByColor[p.id]||0)}</span>
+        </button>`).join('')}
+      </div>
+      <div style="margin-top:16px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);font-size:12px">
+        <b>Último registro:</b> <span id="qLastDetail">${last?esc(pm[last.productoId]?.nombre||'—')+' · '+esc(String(last.hora||'').slice(0,5)):'Sin registros'}</span>
+        <button class="btn small" id="undoQuickBtn" style="float:right" data-action="undo-last" data-employee-id="${esc(e.id)}">↶ Deshacer último</button>
+      </div>
+      <div style="margin-top:14px"><button class="btn small" data-action="employee-history" data-employee-id="${esc(e.id)}">Ver últimos registros</button></div>`;
+    document.getElementById('modalFoot').innerHTML='<button class="btn" data-action="close-modal">Cerrar</button>';
+  }catch(err){
+    console.error('openQuick:',err);
+    toast('No se pudo abrir Producción rápida: '+(err?.message||String(err)));
+  }
+}
+
+async function refreshQuickEmployee(employeeId){
+  const employeeKey=String(employeeId||'').trim();
+  const date=document.getElementById('liveDate')?.value||today();
+  const {pm}=await maps();
+  const rows=(await all('produccion')).filter(x=>x.fecha===date&&x.colaboradorId===employeeKey);
+  const total=rows.reduce((a,x)=>a+Number(x.cantidad||1),0);
+  const totalKg=rows.reduce((a,x)=>a+Number(x.pesoEstimado||x.pesoUnitarioAplicado||0),0);
+  const counts={}; const kgByColor={};
+  rows.forEach(x=>{
+    const key=String(x.productoId||'');
+    counts[key]=(counts[key]||0)+Number(x.cantidad||1);
+    kgByColor[key]=(kgByColor[key]||0)+Number(x.pesoEstimado||x.pesoUnitarioAplicado||0);
+  });
+  const last=rows.slice().sort((a,b)=>String(b.fechaHora||b.fecha+'T'+b.hora).localeCompare(String(a.fechaHora||a.fecha+'T'+a.hora)))[0];
+  const qTotal=document.getElementById('qTotal'); if(qTotal) qTotal.textContent=fmt(total);
+  const qKg=document.getElementById('qKg'); if(qKg) qKg.textContent=kg(totalKg);
+  const qLast=document.getElementById('qLast'); if(qLast) qLast.textContent=last?(pm[last.productoId]?.nombre||'—'):'—';
+  const qLastDetail=document.getElementById('qLastDetail'); if(qLastDetail) qLastDetail.textContent=last?`${pm[last.productoId]?.nombre||'—'} · ${Number(last.nivelBalde||100)}% · ${String(last.hora||'').slice(0,5)}`:'Sin registros';
+  document.querySelectorAll('#quickColorGrid [data-action="register-bucket"]').forEach(btn=>{
+    const key=String(btn.dataset.productId||'');
+    const countEl=btn.querySelector('.count');
+    if(countEl) countEl.textContent=`${fmt(counts[key]||0)} baldes · ${kg(kgByColor[key]||0)}`;
+  });
+}
+
+function openFillLevelPopup(employeeId, productId){
+  const employeeKey=String(employeeId||'').trim();
+  const productKey=String(productId||'').trim();
+  if(!employeeKey || !productKey){toast('No se pudo identificar la colaboradora o el color del balde.');return;}
+  state.quickLevel={employeeId:employeeKey,productId:productKey,percent:100};
+  get('productos',productKey).then(p=>{
+    if(!p) throw new Error('El color/tipo de balde seleccionado no existe en el maestro.');
+    if(p.estado && p.estado!=='Activo') throw new Error('Este color/tipo de balde está inactivo.');
+    const modal=document.getElementById('modalBack');
+    modal.classList.add('show');
+    document.getElementById('modalTitle').textContent='Nivel del balde — '+p.nombre;
+    renderFillLevelPopup(p);
+    document.getElementById('modalFoot').innerHTML='<button class="btn" data-action="close-level-popup">Cancelar</button>';
+  }).catch(err=>{console.error('openFillLevelPopup:',err);toast('No se pudo seleccionar el nivel: '+(err?.message||String(err)));});
+}
+function renderFillLevelPopup(product){
+  const percent=Number(state.quickLevel?.percent||100);
+  const base=Number(product?.peso); const full=(Number.isFinite(base)&&base>0)?base:20;
+  const levels=[100,90,75,50,25,10];
+  const employeeId=state.quickLevel?.employeeId||'';
+  document.getElementById('modalBody').innerHTML=`
+    <div style="text-align:center">
+      <div class="bucket-visual" aria-label="Ilustración de balde">
+        <svg viewBox="0 0 160 145" role="img" aria-hidden="true">
+          <path d="M43 38 Q80 18 117 38" fill="none" stroke="#64748b" stroke-width="7" stroke-linecap="round"/>
+          <path d="M28 45 L132 45 L121 124 Q119 135 108 137 L52 137 Q41 135 39 124 Z" fill="#e7edf5" stroke="#64748b" stroke-width="4"/>
+          <clipPath id="bucketClip"><path d="M28 45 L132 45 L121 124 Q119 135 108 137 L52 137 Q41 135 39 124 Z"/></clipPath>
+          <rect x="28" y="45" width="104" height="92" fill="${esc(product.color||'#9aa6b2')}" opacity=".9" clip-path="url(#bucketClip)" style="transform-origin:80px 137px;transform:scaleY(${percent/100}) translateY(${(100-percent)*0.46}px)"/>
+          <path d="M25 44 Q80 54 135 44" fill="none" stroke="#475569" stroke-width="4"/>
+          <text x="80" y="78" text-anchor="middle" font-size="17" font-weight="800" fill="#172033">${percent}%</text>
+        </svg>
+      </div>
+      <div style="font-size:18px;font-weight:850">${esc(product.nombre)}</div>
+      <div class="fill-help">Indique cuánto quedó lleno el balde. <b>Completo</b> está seleccionado por defecto.</div>
+      <div class="fill-level-grid" id="fillLevelGrid">
+        ${levels.map(v=>{const kilos=Math.round(full*v/100*100)/100;return `<button type="button" class="fill-level-btn ${v===percent?'selected':''}" data-action="select-level" data-percent="${v}"><span class="pct">${v===100?'Completo':v+'%'}</span><span class="kgv">${fmt(kilos)} kg aprox.</span></button>`}).join('')}
+      </div>
+      <div class="fill-selected">Se registrarán <b>${fmt(Math.round(full*percent/100*100)/100)} kg</b> para <b>${esc(employeeId ? 'la colaboradora seleccionada' : '')}</b>.</div>
+    </div>`;
+}
+async function confirmLevelAndRegister(){
+  const q=state.quickLevel;
+  if(!q?.employeeId || !q?.productId){toast('No se encontró la selección del balde.');return;}
+  await registerBucket(q.employeeId,q.productId,Number(q.percent||100));
+}
+async function registerBucket(employeeId,productId,percent=100){
+  const employeeKey=String(employeeId||'').trim();
+  const productKey=String(productId||'').trim();
+  const level=Number(percent);
+  if(!employeeKey || !productKey){toast('No se pudo identificar la colaboradora o el color del balde.');return false;}
+  if(![100,90,75,50,25,10].includes(level)){toast('Nivel de balde no válido.');return false;}
+  try{
+    ensureDB();
+    const {em,pm}=await maps();
+    const e=em[employeeKey], p=pm[productKey];
+    if(!e) throw new Error('La colaboradora seleccionada no existe en el maestro.');
+    if(!p) throw new Error('El color/tipo de balde seleccionado no existe en el maestro.');
+    if(p.estado && p.estado!=='Activo') throw new Error('Este color/tipo de balde está inactivo.');
+    const date=document.getElementById('liveDate')?.value||today();
+    const full=Number.isFinite(Number(p.peso))&&Number(p.peso)>0?Number(p.peso):20;
+    const peso=Math.round(full*level/100*100)/100;
+    const now=new Date();
+    const rec={id:uid('prod'),fecha:date,hora:now.toLocaleTimeString('es-CO',{hour12:false}),fechaHora:now.toISOString(),colaboradorId:employeeKey,productoId:productKey,mesaId:e.mesaId||null,cantidad:1,pesoUnitarioAplicado:full,pesoEstimado:peso,nivelBalde:level,observaciones:'',origen:'carga-rapida'};
+    await put('produccion',rec);
+    state.lastAction=rec;
+    try{await audit('CREACIÓN','Producción',rec.id,`${e.nombreCompleto} · ${p.nombre} · ${level}% · +${peso} kg`);}catch(auditErr){console.warn('Auditoría no disponible; producción conservada:',auditErr);}
+    await refreshQuickEmployee(employeeKey);
+    try{await renderDashboard();}catch(err){console.warn('Dashboard no pudo actualizarse:',err);}
+    try{await renderProduction();}catch(err){console.warn('Listado de producción no pudo actualizarse:',err);}
+    if(document.getElementById('modalBack')?.classList.contains('show')){try{await refreshQuickEmployee(employeeKey);}catch(err){console.warn('No se pudo actualizar resumen rápido:',err);}}
+    toast(`✓ ${p.nombre} · ${level}% · +${fmt(peso)} kg aprox.`);
+    state.quickLevel=null;
+    return true;
+  }catch(err){console.error('registerBucket:',err);toast('ERROR al registrar el balde: '+(err?.message||String(err)));return false;}
+}
+async function undoLast(employeeId){
+ try{
+  ensureDB();
+  const date=document.getElementById('liveDate')?.value||today();
+  const ps=(await all('produccion')).filter(x=>x.colaboradorId===employeeId && x.fecha===date);
+  const last=ps.sort((a,b)=>(String(b.fecha)+String(b.hora)).localeCompare(String(a.fecha)+String(a.hora)))[0];
+  if(!last){toast('No hay registros de producción para deshacer en esta fecha');return}
+  const {em,pm}=await maps();
+  await del('produccion',last.id);
+  await audit('ELIMINACIÓN','Producción',last.id,`Deshacer último: ${em[employeeId]?.nombreCompleto||''} · ${pm[last.productoId]?.nombre||''}`,last,null);
+  state.lastAction=null;
+  await renderProduction();
+  await renderDashboard();
+  await openQuick(employeeId);
+  toast(`↶ Último registro deshecho · -1 balde · -${fmt(last.pesoEstimado)} kg`);
+ }catch(err){
+  console.error('undoLast:',err);
+  toast('ERROR al deshacer: '+(err?.message||String(err)));
+ }
+}
+async function showEmployeeHistory(id){
+ const {em,pm,mm}=await maps();const ps=(await all('produccion')).filter(x=>x.colaboradorId===id).sort((a,b)=>(b.fecha+b.hora).localeCompare(a.fecha+a.hora)).slice(0,30);
+ document.getElementById('modalTitle').textContent='Últimos registros — '+em[id].nombreCompleto;
+ document.getElementById('modalBody').innerHTML=ps.length?`<div class="table-wrap"><table class="table"><thead><tr><th>Fecha</th><th>Hora</th><th>Tipo</th><th>Mesa</th><th>Kg aprox.</th><th></th></tr></thead><tbody>${ps.map(x=>`<tr><td>${x.fecha}</td><td>${x.hora}</td><td>${esc(pm[x.productoId]?.nombre||'—')}</td><td>${esc(mm[x.mesaId]?.nombre||'—')}</td><td>${kg(x.pesoEstimado)}</td><td><button class="btn small danger" onclick="deleteProduction('${x.id}','${id}')">Eliminar</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No existen registros.</div>';
+ document.getElementById('modalFoot').innerHTML='<button class="btn" onclick="openQuick(\''+id+'\')">Volver</button>';
+}
+async function deleteProduction(id,employeeId){
+ const rec=await get('produccion',id);if(!rec)return;if(!confirm('¿Eliminar este registro de producción? Esta acción quedará en auditoría.'))return;
+ await del('produccion',id);const {em,pm}=await maps();await audit('ELIMINACIÓN','Producción',id,`${em[rec.colaboradorId]?.nombreCompleto||''} · ${pm[rec.productoId]?.nombre||''} · ${rec.fecha} ${rec.hora}`,rec,null);toast('Registro eliminado');await showEmployeeHistory(employeeId);await renderProduction();
+}
+async function renderEmployees(){
+ const {es,ms,ts,em,mm,tm}=await maps(), ps=await todayProduction();const q=(document.getElementById('employeeSearch')?.value||'').toLowerCase(),st=document.getElementById('employeeStatus')?.value||'';
+ const list=es.filter(e=>(!st||e.estado===st)&&(!q||[e.nombreCompleto,e.codigo,e.documento].join(' ').toLowerCase().includes(q))).sort((a,b)=>a.nombre.localeCompare(b.nombre));
+ document.getElementById('employeeTable').innerHTML=list.length?list.map(e=>{const n=ps.filter(x=>x.colaboradorId===e.id).length;return `<tr><td><div class="avatar" style="width:42px;height:42px;font-size:13px;margin:0">${e.foto?`<img src="${e.foto}">`:initials(e.nombreCompleto)}</div></td><td>${esc(e.codigo||'')}</td><td><b>${esc(e.nombreCompleto)}</b><br><span style="font-size:11px;color:var(--muted)">${esc(e.cargo||'')}</span></td><td>${esc(mm[e.mesaId]?.nombre||'Sin mesa')}</td><td><span class="badge ${e.estado==='Activo'?'ok':'off'}">${e.estado}</span></td><td>${fmt(n)} baldes</td><td><button class="btn small" onclick="openEmployeeModal('${e.id}')">Editar</button> <button class="btn small danger" onclick="deleteEmployee('${e.id}')">Eliminar</button></td></tr>`}).join(''):'<tr><td colspan="7"><div class="empty"><strong>No hay colaboradores.</strong>Use “Nuevo colaborador” para crear el maestro.</div></td></tr>';
+}
+async function openEmployeeModal(id=null){
+ try{
+  ensureDB();
+  const e=id?await get('colaboradores',id):{id:uid('emp'),estado:'Activo',nombre:'',apellido:'',codigo:''};
+  if(id && !e) throw new Error('No se encontró el colaborador seleccionado.');
+  const mesas=(await all('mesas')).filter(x=>x.estado==='Activo').sort((a,b)=>a.orden-b.orden);
+  document.getElementById('modalBack').classList.add('show');
+  document.getElementById('modalTitle').textContent=id?'Editar colaborador':'Nuevo colaborador';
+  document.getElementById('modalBody').innerHTML=`<form id="employeeForm"><div class="formgrid">
+  <div class="field"><label>Código *</label><input id="fCodigo" class="input" required value="${esc(e.codigo||'')}"></div>
+  <div class="field"><label>Documento</label><input id="fDoc" class="input" value="${esc(e.documento||'')}"></div>
+  <div class="field"><label>Primer nombre *</label><input id="fNombre" class="input" required value="${esc(e.nombre||'')}"></div>
+  <div class="field"><label>Apellido(s) *</label><input id="fApellido" class="input" required value="${esc(e.apellido||'')}"></div>
+  <div class="field"><label>Cargo</label><input id="fCargo" class="input" value="${esc(e.cargo||'')}"></div>
+  <div class="field"><label>Fecha ingreso</label><input id="fIngreso" type="date" class="input" value="${esc(e.fechaIngreso||'')}"></div>
+  <div class="field"><label>Mesa</label><select id="fMesa" class="select"><option value="">Sin mesa</option>${mesas.map(m=>`<option value="${m.id}" ${e.mesaId===m.id?'selected':''}>${esc(m.nombre)}</option>`).join('')}</select></div>
+
+  <div class="field"><label>Estado</label><select id="fEstado" class="select"><option value="Activo" ${e.estado!=='Inactivo'?'selected':''}>Activo</option><option value="Inactivo" ${e.estado==='Inactivo'?'selected':''}>Inactivo</option></select></div>
+  <div class="field full"><label>Foto de la colaboradora</label><input id="fFoto" type="file" accept="image/*" class="input"><div style="display:flex;gap:12px;align-items:center;margin-top:6px"><div class="avatar" id="photoPreview" style="margin:0;width:72px;height:72px">${e.foto?`<img src="${e.foto}">`:initials(e.nombreCompleto||e.nombre)}</div><button type="button" class="btn small" id="removePhotoBtn">Quitar nueva foto</button></div></div>
+  <div class="field full"><label>Observaciones</label><textarea id="fObs" class="textarea">${esc(e.observaciones||'')}</textarea></div>
+  </div></form>`;
+  const form=document.getElementById('employeeForm');
+  const photo=document.getElementById('fFoto');
+  const preview=document.getElementById('photoPreview');
+  const removeBtn=document.getElementById('removePhotoBtn');
+  form.addEventListener('submit',ev=>{ev.preventDefault();saveEmployee(e.id,!!id,false);});
+  photo.addEventListener('change',async ev=>{try{const f=ev.target.files&&ev.target.files[0];if(!f)return;if(!f.type.startsWith('image/'))throw new Error('Seleccione una imagen válida.');const d=await fileData(f);preview.innerHTML=`<img src="${d}">`;preview.dataset.src=d;}catch(err){console.error(err);toast('No se pudo cargar la foto: '+(err.message||err));}});
+  removeBtn.addEventListener('click',()=>{photo.value='';delete preview.dataset.src;preview.innerHTML=initials(document.getElementById('fNombre').value);});
+  document.getElementById('modalFoot').innerHTML=`<button class="btn" type="button" onclick="closeModal()">Cancelar</button><button class="btn" type="button" id="saveEmployeeNewBtn">Guardar y nuevo</button><button class="btn primary" type="submit" form="employeeForm">Guardar colaborador</button>`;
+  document.getElementById('saveEmployeeNewBtn').addEventListener('click',()=>saveEmployee(e.id,!!id,true));
+  setTimeout(()=>document.getElementById('fCodigo')?.focus(),50);
+ }catch(err){console.error(err);closeModal();toast('No se pudo abrir el maestro de colaboradores: '+(err?.message||String(err)));}
+}
+async function saveEmployee(id,isEdit,keepOpen=false){
+ try{
+  ensureDB();
+  const old=isEdit?await get('colaboradores',id):null;
+  if(isEdit&&!old)throw new Error('El colaborador que intenta editar ya no existe.');
+  const byId=x=>document.getElementById(x);
+  const nombre=(byId('fNombre')?.value||'').trim(), apellido=(byId('fApellido')?.value||'').trim(), codigo=(byId('fCodigo')?.value||'').trim();
+  if(!nombre||!apellido||!codigo){toast('Complete nombre, apellido y código obligatorios.');return false;}
+  const allEmployees=await all('colaboradores');
+  const duplicate=allEmployees.find(x=>x.id!==id&&String(x.codigo||'').trim().toLowerCase()===codigo.toLowerCase());
+  if(duplicate){toast('Ya existe un colaborador con el código '+codigo);byId('fCodigo')?.focus();return false;}
+  const preview=byId('photoPreview');
+  const foto=preview?.dataset?.src || old?.foto || '';
+  const now=new Date().toISOString();
+  const rec={id,codigo,documento:(byId('fDoc')?.value||'').trim(),nombre,apellido,nombreCompleto:(nombre+' '+apellido).trim(),cargo:(byId('fCargo')?.value||'').trim(),fechaIngreso:byId('fIngreso')?.value||'',mesaId:byId('fMesa')?.value||null,estado:byId('fEstado')?.value||'Activo',foto,observaciones:(byId('fObs')?.value||'').trim(),fechaActualizacion:now,fechaCreacion:old?.fechaCreacion||now};
+  await put('colaboradores',rec);
+  await audit(isEdit?'EDICIÓN':'CREACIÓN','Colaborador',id,isEdit?'Datos de colaborador actualizados':'Nuevo colaborador',old,rec);
+  // Refrescar inmediatamente todos los módulos que dependen del maestro.
+  await renderEmployees();
+  if(typeof renderProduction==='function') await renderProduction();
+  if(typeof renderDashboard==='function') await renderDashboard();
+  toast(isEdit?'Colaborador actualizado correctamente':'Colaborador guardado correctamente');
+  if(keepOpen){
+    await openEmployeeModal();
+  }else{
+    closeModal();
+  }
+  return true;
+ }catch(err){console.error('saveEmployee:',err);toast('ERROR al guardar colaborador: '+(err?.message||String(err)));return false;}
+}
+async function deleteEmployee(id){
+ const e=await get('colaboradores',id), related=(await all('produccion')).some(x=>x.colaboradorId===id);
+ if(related){if(!confirm(`${e.nombreCompleto} tiene producción histórica. Se desactivará para conservar la integridad de los datos. ¿Continuar?`))return;e.estado='Inactivo';e.fechaActualizacion=new Date().toISOString();await put('colaboradores',e);await audit('DESACTIVACIÓN','Colaborador',id,'Desactivado porque tiene registros históricos',null,e);toast('Colaborador desactivado; su historial fue conservado')}
+ else{if(!confirm('¿Eliminar definitivamente este colaborador?'))return;await del('colaboradores',id);await audit('ELIMINACIÓN','Colaborador',id,'Eliminación física sin registros relacionados',e,null);toast('Colaborador eliminado')}
+ await renderEmployees();await renderProduction();await renderDashboard();
+}
+async function renderMesas(){
+ const ms=await all('mesas'),es=await all('colaboradores');document.getElementById('mesaTable').innerHTML=ms.sort((a,b)=>a.orden-b.orden).map(m=>`<tr><td>${m.orden}</td><td>${esc(m.codigo)}</td><td><b>${esc(m.nombre)}</b></td><td>${esc(m.descripcion||'')}</td><td>${es.filter(e=>e.mesaId===m.id).length}</td><td><span class="badge ${m.estado==='Activo'?'ok':'off'}">${m.estado}</span></td><td><button class="btn small" onclick="openMesaModal('${m.id}')">Editar</button> <button class="btn small danger" onclick="deleteMesa('${m.id}')">Eliminar</button></td></tr>`).join('')||'<tr><td colspan="7"><div class="empty">No hay mesas.</div></td></tr>';
+}
+async function openMesaModal(id=null){
+ try{
+  ensureDB();
+  const ms=await all('mesas');const e=id?await get('mesas',id):{id:uid('mesa'),estado:'Activo',orden:ms.length+1};
+  if(id&&!e)throw new Error('No se encontró la mesa seleccionada.');
+  document.getElementById('modalBack').classList.add('show');document.getElementById('modalTitle').textContent=id?'Editar mesa':'Nueva mesa';
+  document.getElementById('modalBody').innerHTML=`<form id="mesaForm" onsubmit="event.preventDefault();saveMesa('${e.id}',${!!id},false)"><div class="formgrid"><div class="field"><label>Código *</label><input id="mCodigo" class="input" required value="${esc(e.codigo||'')}"></div><div class="field"><label>Orden</label><input id="mOrden" type="number" min="1" class="input" value="${e.orden||1}"></div><div class="field"><label>Nombre *</label><input id="mNombre" class="input" required value="${esc(e.nombre||'')}"></div><div class="field"><label>Estado</label><select id="mEstado" class="select"><option ${e.estado==='Activo'?'selected':''}>Activo</option><option ${e.estado==='Inactivo'?'selected':''}>Inactivo</option></select></div><div class="field full"><label>Descripción</label><textarea id="mDesc" class="textarea">${esc(e.descripcion||'')}</textarea></div></div></form>`;
+  document.getElementById('modalFoot').innerHTML=`<button class="btn" type="button" onclick="closeModal()">Cancelar</button><button class="btn" type="button" onclick="saveMesa('${e.id}',${!!id},true)">Guardar y nueva</button><button class="btn primary" type="submit" form="mesaForm">Guardar mesa</button>`;
+  setTimeout(()=>document.getElementById('mCodigo')?.focus(),50);
+ }catch(err){console.error(err);closeModal();toast('No se pudo abrir el formulario de mesa: '+(err.message||err));}
+}
+async function saveMesa(id,isEdit,keepOpen=false){
+ try{
+  ensureDB();const old=isEdit?await get('mesas',id):null;if(isEdit&&!old)throw new Error('La mesa que intenta editar ya no existe.');
+  const codigo=document.getElementById('mCodigo')?.value.trim(),nombre=document.getElementById('mNombre')?.value.trim();if(!codigo||!nombre){toast('Código y nombre son obligatorios');return false}
+  const ms=await all('mesas');const duplicate=ms.find(x=>x.id!==id&&String(x.codigo||'').trim().toLowerCase()===codigo.toLowerCase());if(duplicate){toast('Ya existe una mesa con el código '+codigo);document.getElementById('mCodigo')?.focus();return false}
+  const rec={id,codigo,nombre,orden:Number(document.getElementById('mOrden').value||1),estado:document.getElementById('mEstado').value,descripcion:document.getElementById('mDesc').value.trim()};
+  await put('mesas',rec);await audit(isEdit?'EDICIÓN':'CREACIÓN','Mesa',id,isEdit?'Mesa actualizada':'Nueva mesa',old,rec);toast(isEdit?'Mesa actualizada correctamente':'Mesa guardada correctamente');await renderMesas();await renderProduction();await renderDashboard();
+  if(keepOpen&&!isEdit){await openMesaModal();}else{closeModal();}return true;
+ }catch(err){console.error(err);toast('ERROR al guardar mesa: '+(err?.message||err));return false}
+}
+async function deleteMesa(id){const related=(await all('colaboradores')).some(e=>e.mesaId===id)||(await all('produccion')).some(x=>x.mesaId===id);const m=await get('mesas',id);if(related){if(!confirm('La mesa tiene relaciones históricas. ¿Desactivarla?'))return;m.estado='Inactivo';await put('mesas',m);await audit('DESACTIVACIÓN','Mesa',id,'Mesa desactivada por relaciones históricas',null,m);toast('Mesa desactivada')}else{if(!confirm('¿Eliminar mesa?'))return;await del('mesas',id);await audit('ELIMINACIÓN','Mesa',id,'Eliminación física',m,null);toast('Mesa eliminada')}await renderMesas();await renderProduction()}
+async function renderProducts(){const ps=await all('productos');document.getElementById('productTable').innerHTML=ps.sort((a,b)=>a.orden-b.orden).map(p=>`<tr><td><span class="color-dot" style="display:inline-block;vertical-align:middle;background:${esc(p.color)}"></span></td><td>${esc(p.codigo)}</td><td><b>${esc(p.nombre)}</b></td><td>${fmt(p.peso)} kg</td><td><span class="badge ${p.estado==='Activo'?'ok':'off'}">${p.estado}</span></td><td><button class="btn small" onclick="openProductModal('${p.id}')">Editar</button> <button class="btn small danger" onclick="deleteProduct('${p.id}')">Eliminar</button></td></tr>`).join('')}
+async function openProductModal(id=null){const p=id?await get('productos',id):{id:uid('prodtype'),estado:'Activo',peso:20,orden:(await all('productos')).length+1,color:'#155eef'};document.getElementById('modalBack').classList.add('show');document.getElementById('modalTitle').textContent=id?'Editar tipo de balde':'Nuevo tipo de balde';document.getElementById('modalBody').innerHTML=`<div class="formgrid"><div class="field"><label>Código *</label><input id="pCodigo" class="input" value="${esc(p.codigo||'')}"></div><div class="field"><label>Orden</label><input id="pOrden" type="number" class="input" value="${p.orden||1}"></div><div class="field"><label>Nombre *</label><input id="pNombre" class="input" value="${esc(p.nombre||'')}"></div><div class="field"><label>Peso aproximado por balde (kg)</label><input id="pPeso" type="number" step="0.1" min="0" class="input" value="${p.peso??20}"></div><div class="field"><label>Color visual</label><input id="pColor" type="color" class="input" value="${esc(p.color||'#155eef')}" style="height:44px;padding:4px"></div><div class="field"><label>Estado</label><select id="pEstado" class="select"><option ${p.estado==='Activo'?'selected':''}>Activo</option><option ${p.estado==='Inactivo'?'selected':''}>Inactivo</option></select></div></div>`;document.getElementById('modalFoot').innerHTML=`<button class="btn" onclick="closeModal()">Cancelar</button><button class="btn primary" onclick="saveProduct('${p.id}',${!!id})">Guardar</button>`}
+async function saveProduct(id,isEdit){const old=isEdit?await get('productos',id):null;const codigo=document.getElementById('pCodigo').value.trim(),nombre=document.getElementById('pNombre').value.trim(),peso=Number(document.getElementById('pPeso').value);if(!codigo||!nombre||!(peso>0)){toast('Complete código, nombre y peso válido');return}const rec={id,codigo,nombre,peso,color:document.getElementById('pColor').value,estado:document.getElementById('pEstado').value,orden:Number(document.getElementById('pOrden').value||1)};await put('productos',rec);await audit(isEdit?'EDICIÓN':'CREACIÓN','Tipo de balde',id,isEdit?'Tipo actualizado':'Nuevo tipo de balde',old,rec);closeModal();toast('Tipo de balde guardado');await renderProducts();await renderProduction();await renderDashboard()}
+async function deleteProduct(id){const p=await get('productos',id),related=(await all('produccion')).some(x=>x.productoId===id);if(related){if(!confirm('Este tipo de balde tiene historial. ¿Desactivarlo para conservar los datos?'))return;p.estado='Inactivo';await put('productos',p);await audit('DESACTIVACIÓN','Tipo de balde',id,'Desactivado por historial',null,p);toast('Tipo desactivado')}else{if(!confirm('¿Eliminar tipo de balde?'))return;await del('productos',id);await audit('ELIMINACIÓN','Tipo de balde',id,'Eliminación física',p,null);toast('Tipo eliminado')}await renderProducts();await renderProduction()}
+function fileData(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)})}
+async function getCompanyReportHeader(subtitle='Reporte'){
+ const c=await get('config','general')||{empresa:'Biotransformación SAS',logo:''};
+ const logo=c.logo?`<img src="${c.logo}" alt="Logo de ${esc(c.empresa)}">`:'<span class="report-company-fallback">BT</span>';
+ return `<div class="report-company"><div class="report-company-logo">${logo}</div><div><h1>${esc(c.empresa||'Biotransformación SAS')}</h1><p>${esc(subtitle)}</p></div></div>`;
+}
+async function renderCompanyHeaders(){
+ const h=await getCompanyReportHeader('Reporte de estadísticas de producción');
+ const a=await getCompanyReportHeader('Auditoría del sistema');
+ const sh=document.getElementById('statsCompanyHeader'); if(sh) sh.innerHTML=h;
+ const ah=document.getElementById('auditCompanyHeader'); if(ah) ah.innerHTML=a;
+}
+function reportEventDateTime(x){
+ const raw=x.fechaHora||((x.fecha||'')+'T'+(x.hora||'00:00:00'));
+ const d=new Date(raw);return Number.isNaN(d.getTime())?null:d;
+}
+function formatHours(v){return Number(v||0).toLocaleString('es-CO',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function formatDec(v,d=2){return Number(v||0).toLocaleString('es-CO',{minimumFractionDigits:d,maximumFractionDigits:d})}
+async function renderCollaboratorAnalysis(){
+ try{
+  const ps=await getFilteredReport();
+  const {es}=await maps();
+  const em=new Map(es.map(e=>[e.id,e]));
+  const groups=new Map();
+  ps.forEach(x=>{
+   const id=x.colaboradorId;const e=em.get(id)||{};const q=Number(x.cantidad||1);const weight=Number(x.pesoEstimado||0);const dt=reportEventDateTime(x);
+   let g=groups.get(id);if(!g){g={id,name:e.nombreCompleto||'Colaborador no disponible',code:e.codigo||'—',buckets:0,kg:0,dates:new Set(),times:[]}}
+   g.buckets+=q;g.kg+=weight;g.dates.add(x.fecha);if(dt)g.times.push(dt.getTime());groups.set(id,g);
+  });
+  const rows=[...groups.values()].sort((a,b)=>b.buckets-a.buckets||a.name.localeCompare(b.name,'es'));
+  const totalBuckets=rows.reduce((a,g)=>a+g.buckets,0),totalKg=rows.reduce((a,g)=>a+g.kg,0),totalTons=totalKg/1000,totalDays=new Set(ps.map(x=>x.fecha)).size;
+  const observedHours=rows.reduce((a,g)=>{if(g.times.length>1){const t=[...g.times].sort((a,b)=>a-b);return a+(t[t.length-1]-t[0])/3600000}return a},0);
+  const avgSpeed=rows.length?rows.reduce((a,g)=>a+(g.times.length>1?g.buckets/((Math.max(...g.times)-Math.min(...g.times))/3600000):0),0)/rows.length:0;
+  document.getElementById('collabAnalysisKpis').innerHTML=[
+   ['Baldes analizados',fmt(totalBuckets),'En el rango seleccionado'],
+   ['Kilos',kg(totalKg),'Peso acumulado'],
+   ['Toneladas',formatDec(totalTons,3),'Peso acumulado'],
+   ['Velocidad promedio',formatDec(avgSpeed,2)+' bal/h','Promedio de velocidades observadas'],
+   ['Colaboradores',fmt(rows.length),'Con producción en el rango']
+  ].map(x=>`<div class="card kpi collab-analysis-kpi"><div class="label">${x[0]}</div><div class="value">${x[1]}</div><div class="sub">${x[2]}</div></div>`).join('');
+  document.getElementById('collabAnalysisTable').innerHTML=rows.length?rows.map(g=>{
+    const hours=g.times.length>1?(Math.max(...g.times)-Math.min(...g.times))/3600000:0;
+    const speed=hours>0?g.buckets/hours:0;
+    const daily=g.dates.size?g.buckets/g.dates.size:0;
+    return `<tr><td><b>${esc(g.name)}</b></td><td>${esc(g.code)}</td><td class="num">${fmt(g.buckets)}</td><td class="num">${kg(g.kg)}</td><td class="num">${formatDec(g.kg/1000,3)}</td><td class="num">${formatHours(hours)}</td><td class="num">${hours>0?formatDec(speed,2)+' bal/h':'No calculable'}</td><td class="num">${formatDec(daily,2)}</td></tr>`;
+  }).join(''):'<tr><td colspan="8"><div class="collab-analysis-empty">No hay producción registrada para el rango seleccionado.</div></td></tr>';
+  document.getElementById('collabAnalysisNote').textContent=ps.length?`Rango: ${document.getElementById('rFrom').value||'—'} al ${document.getElementById('rTo').value||'—'} · ${fmt(totalDays)} días con actividad · La velocidad se calcula a partir del tiempo transcurrido entre el primer y último registro de cada colaborador.`:'Seleccione un rango con producción para obtener el análisis.';
+ }catch(e){console.error('renderCollaboratorAnalysis:',e);toast('No fue posible generar el análisis por colaborador: '+(e.message||e));}
+}
+async function initReport(){await fillReportFilters();renderReport();await renderCollaboratorAnalysis();await renderCompanyHeaders()}
+async function fillReportFilters(){const {es,ms,pr}=await maps();const set=(id,arr,label,txt)=>{const el=document.getElementById(id);const old=el.value;el.innerHTML='<option value="">Todos</option>'+arr.map(x=>`<option value="${x.id}">${esc(x[label])}</option>`).join('');if(old)el.value=old};set('rEmployee',es,'nombreCompleto');set('rProduct',pr,'nombre');set('rMesa',ms,'nombre')}
+async function getFilteredReport(){const ps=await all('produccion'),from=document.getElementById('rFrom').value,to=document.getElementById('rTo').value,ef=document.getElementById('rEmployee').value,pf=document.getElementById('rProduct').value,mf=document.getElementById('rMesa').value;return ps.filter(x=>(!from||x.fecha>=from)&&(!to||x.fecha<=to)&&(!ef||x.colaboradorId===ef)&&(!pf||x.productoId===pf)&&(!mf||x.mesaId===mf))}
+async function renderReport(){const p=await getFilteredReport(),{em,pm,mm,tm}=await maps(),total=p.length,totalKg=p.reduce((a,x)=>a+x.pesoEstimado,0),companyHeader=await getCompanyReportHeader('Reporte de producción');document.getElementById('reportArea').innerHTML=companyHeader+`<div class="report-head"><div><div class="report-title">Reporte de producción</div><div class="report-sub">Biotransformación SAS · Periodo: ${esc(document.getElementById('rFrom').value||'—')} a ${esc(document.getElementById('rTo').value||'—')}</div></div><div class="right"><b>${fmt(total)} baldes</b><br><span class="report-sub">${kg(totalKg)} aprox.</span></div></div>
+<div class="kpis" style="margin-top:16px"><div class="card kpi"><div class="label">Baldes</div><div class="value">${fmt(total)}</div></div><div class="card kpi"><div class="label">Kg aprox.</div><div class="value">${kg(totalKg)}</div></div><div class="card kpi"><div class="label">Colaboradoras</div><div class="value">${fmt(new Set(p.map(x=>x.colaboradorId)).size)}</div></div><div class="card kpi"><div class="label">Tipos</div><div class="value">${fmt(new Set(p.map(x=>x.productoId)).size)}</div></div><div class="card kpi"><div class="label">Promedio</div><div class="value">${fmt(total/(new Set(p.map(x=>x.colaboradorId)).size||1))}</div></div></div>
+<div class="table-wrap"><table class="table"><thead><tr><th>Fecha</th><th>Hora</th><th>Colaboradora</th><th>Tipo</th><th>Mesa</th><th>Baldes</th><th>Kg aprox.</th></tr></thead><tbody>${p.sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora)).slice(0,5000).map(x=>`<tr><td>${x.fecha}</td><td>${x.hora}</td><td>${esc(em[x.colaboradorId]?.nombreCompleto||'—')}</td><td>${esc(pm[x.productoId]?.nombre||'—')}</td><td>${esc(mm[x.mesaId]?.nombre||'—')}</td><td>1</td><td>${kg(x.pesoEstimado)}</td></tr>`).join('')||'<tr><td colspan="7"><div class="empty">No hay registros con los filtros seleccionados.</div></td></tr>'}</tbody></table></div>${p.length>5000?'<p class="report-sub">La vista muestra los primeros 5.000 registros; la exportación puede incluir el total.</p>':''}`;
+}
+function resetReport(){document.getElementById('rFrom').value=today();document.getElementById('rTo').value=today();['rEmployee','rProduct','rMesa'].forEach(id=>document.getElementById(id).value='');renderReport();renderCollaboratorAnalysis();initPerformanceReview()}
+async function exportCSV(){
+ const p=await getFilteredReport(),{em,pm,mm}=await maps();let csv='\ufeffFecha;Hora;Código colaborador;Colaboradora;Tipo de balde;Mesa;Baldes;Peso unitario kg;Kg aproximados;Observaciones\n';
+ p.forEach(x=>{const vals=[x.fecha,x.hora,em[x.colaboradorId]?.codigo||'',em[x.colaboradorId]?.nombreCompleto||'',pm[x.productoId]?.nombre||'',mm[x.mesaId]?.nombre||'',1,x.pesoUnitarioAplicado,x.pesoEstimado,x.observaciones||''];csv+=vals.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';')+'\n'});
+ downloadBlob(csv,'Biotransformacion_Produccion.csv','text/csv;charset=utf-8');toast('Exportación Excel/CSV generada');
+}
+async function printReport(){await renderReport();document.querySelectorAll('.page').forEach(x=>x.classList.remove('print-target'));document.getElementById('page-reportes').classList.add('print-target');window.print();setTimeout(()=>document.getElementById('page-reportes').classList.remove('print-target'),500)}
+async function renderStats(){
+ await renderCompanyHeaders();
+ const ps=await all('produccion'),{em,pm}=await maps(),total=ps.length,totalKg=ps.reduce((a,x)=>a+x.pesoEstimado,0),days=new Set(ps.map(x=>x.fecha)).size;
+ document.getElementById('statsKpis').innerHTML=[['Producción histórica',fmt(total),'baldes registrados'],['Kg estimados',kg(totalKg),'peso aproximado'],['Días con producción',fmt(days),'días registrados'],['Promedio diario',fmt(total/(days||1)),'baldes/día'],['Colaboradoras con historial',fmt(new Set(ps.map(x=>x.colaboradorId)).size),'personas']].map(x=>`<div class="card kpi"><div class="label">${x[0]}</div><div class="value">${x[1]}</div><div class="sub">${x[2]}</div></div>`).join('');
+ const byDay={};for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.toISOString().slice(0,10);byDay[k]=ps.filter(x=>x.fecha===k).length}const max=Math.max(1,...Object.values(byDay));document.getElementById('dailyChart').innerHTML=Object.entries(byDay).map(([d,n])=>`<div class="bar-row"><span>${d.slice(5)}</span><div class="bar"><i style="width:${n/max*100}%"></i></div><b>${fmt(n)}</b></div>`).join('');
+ const byP={};ps.forEach(x=>byP[x.productoId]=(byP[x.productoId]||0)+1);const entries=Object.entries(byP).sort((a,b)=>b[1]-a[1]),mx=entries[0]?.[1]||1;document.getElementById('statsColors').innerHTML=entries.map(([id,n])=>`<div class="bar-row"><span>${esc(pm[id]?.nombre||'—')}</span><div class="bar"><i style="width:${n/mx*100}%"></i></div><b>${fmt(n)}</b></div>`).join('')||'<div class="empty">Sin datos.</div>';
+}
+async function renderAudit(){await renderCompanyHeaders();const a=(await all('auditoria')).sort((x,y)=>y.fechaHora.localeCompare(x.fechaHora)).slice(0,1000);document.getElementById('auditTable').innerHTML=a.length?a.map(x=>`<tr><td>${new Date(x.fechaHora).toLocaleString('es-CO')}</td><td><span class="badge ${x.accion==='ELIMINACIÓN'?'warn':'ok'}">${esc(x.accion)}</span></td><td>${esc(x.entidad)}</td><td>${esc(x.registroId)}</td><td>${esc(x.detalle)}</td></tr>`).join(''):'<tr><td colspan="5"><div class="empty">No hay movimientos de auditoría.</div></td></tr>'}
+async function clearAudit(){if(!confirm('¿Limpiar toda la auditoría? Esta acción no afecta la producción, pero elimina la bitácora.'))return;const tx=db.transaction('auditoria','readwrite');tx.objectStore('auditoria').clear();tx.oncomplete=()=>{toast('Auditoría limpiada');renderAudit()}}
+async function showSetting(name,btn){state.setting=name;document.querySelectorAll('.setting-menu button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');await renderSettings(name)}
+async function renderSettings(name){
+ const c=await get('config','general')||{empresa:'Biotransformación SAS',logo:'',pesoGlobal:20,sonido:false};const pane=document.getElementById('settingPane');
+ if(name==='empresa')pane.innerHTML=`<h3>Empresa y logo</h3><div class="formgrid"><div class="field"><label>Nombre de la empresa</label><input id="cfgEmpresa" class="input" value="${esc(c.empresa)}"></div><div class="field"><label>Peso global de referencia (kg)</label><input id="cfgPeso" type="number" step="0.1" class="input" value="${c.pesoGlobal||20}"></div><div class="field full"><label>Logo</label><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><div class="logo-preview" id="logoPrev">${c.logo?`<img src="${c.logo}">`:'Sin logo'}</div><div><input id="cfgLogo" type="file" accept="image/*" class="input"><button class="btn small danger" style="margin-top:8px" onclick="removeLogo()">Borrar logo</button></div></div></div></div><div class="actions" style="margin-top:16px"><button class="btn primary" onclick="saveConfigEmpresa()">Guardar configuración</button></div>`;
+ else if(name==='datos')pane.innerHTML=`<h3>Datos y respaldo</h3><p style="color:var(--muted)">La información se guarda en IndexedDB del navegador. El respaldo JSON contiene maestros, producción, auditoría y configuración.</p><div class="actions"><button class="btn primary" onclick="exportBackup()">⬇ Exportar respaldo JSON</button><button class="btn" onclick="document.getElementById('importFile').click()">⬆ Importar respaldo</button><input id="importFile" type="file" accept=".json" style="display:none" onchange="importBackup(this.files[0])"></div><div style="margin-top:18px;padding:14px;background:var(--surface2);border:1px solid var(--border);border-radius:12px"><b>Recomendación:</b> exporte un respaldo al finalizar cada jornada o antes de realizar mantenimientos importantes.</div>`;
+ else if(name==='operacion')pane.innerHTML=`<h3>Preferencias de operación</h3><div class="field"><label>Sonido al registrar balde</label><select id="cfgSonido" class="select"><option value="false" ${!c.sonido?'selected':''}>Desactivado</option><option value="true" ${c.sonido?'selected':''}>Activado</option></select></div><div class="actions" style="margin-top:16px"><button class="btn primary" onclick="saveOperation()">Guardar</button></div><hr style="border:0;border-top:1px solid var(--border);margin:24px 0"><h3>Tipos de balde</h3><p style="color:var(--muted);font-size:13px">El peso de cada tipo se configura desde el maestro “Tipos de balde”. El peso queda congelado dentro de cada registro histórico.</p>`;
+ else pane.innerHTML=`<h3>Mantenimiento</h3><div class="actions"><button class="btn danger" onclick="factoryReset()">Restablecer aplicación</button></div><p style="color:var(--muted);margin-top:12px">Esta operación elimina todos los datos locales de esta aplicación. Realice primero un respaldo.</p>`;
+ const logo=document.getElementById('cfgLogo');if(logo)logo.onchange=async e=>{const f=e.target.files[0];if(f){const d=await fileData(f);document.getElementById('logoPrev').innerHTML=`<img src="${d}">`;document.getElementById('logoPrev').dataset.src=d}}
+}
+async function saveConfigEmpresa(){const c=await get('config','general');const old={...c};const src=document.getElementById('logoPrev').dataset.src;c.empresa=document.getElementById('cfgEmpresa').value.trim()||'Biotransformación SAS';c.pesoGlobal=Number(document.getElementById('cfgPeso').value||20);if(src)c.logo=src;await put('config',c);await audit('EDICIÓN','Configuración','general','Empresa/logo/peso actualizados',old,c);await updateBrand();toast('Configuración guardada');renderSettings('empresa')}
+async function removeLogo(){const c=await get('config','general'),old={...c};c.logo='';await put('config',c);await audit('EDICIÓN','Configuración','general','Logo eliminado',old,c);await updateBrand();toast('Logo eliminado');renderSettings('empresa')}
+async function saveOperation(){const c=await get('config','general'),old={...c};c.sonido=document.getElementById('cfgSonido').value==='true';await put('config',c);await audit('EDICIÓN','Configuración','general','Preferencias de operación actualizadas',old,c);toast('Preferencias guardadas')}
+function pad2(n){return String(n).padStart(2,'0')}
+function backupFileName(date=new Date()){return `BTC-${String(date.getFullYear()).slice(-2)}${pad2(date.getMonth()+1)}${pad2(date.getDate())}-${pad2(date.getHours())}${pad2(date.getMinutes())}.json`}
+async function exportBackup(){
+  try{
+    ensureDB();
+    const data={version:'V1.22',app:'Biotransformación SAS — Control de Producción',exportado:new Date().toISOString(),schemaVersion:DB_VERSION,stores:{}};
+    for(const storeName of stores){data.stores[storeName]=await all(storeName)}
+    const json=JSON.stringify(data,null,2);
+    downloadBlob(json,backupFileName(),'application/json;charset=utf-8');
+    toast('Respaldo completo generado correctamente');
+  }catch(e){console.error('Error exportando respaldo:',e);toast('No fue posible generar el respaldo: '+(e.message||e))}
+}
+function replaceStoreFromBackup(storeName,items){
+  return new Promise((resolve,reject)=>{
+    try{
+      ensureDB();
+      if(!Array.isArray(items))throw new Error('La colección '+storeName+' no es válida');
+      const tx=db.transaction(storeName,'readwrite');
+      const os=tx.objectStore(storeName);
+      os.clear();
+      for(const item of items){if(!item || typeof item!=='object')throw new Error('Registro inválido en '+storeName);os.put(item)}
+      tx.oncomplete=()=>resolve();
+      tx.onerror=()=>reject(tx.error||new Error('Falló la importación de '+storeName));
+      tx.onabort=()=>reject(tx.error||new Error('Se canceló la importación de '+storeName));
+    }catch(e){reject(e)}
+  });
+}
+async function importBackup(file){
+  if(!file)return;
+  try{
+    ensureDB();
+    const text=await file.text();
+    let data;
+    try{data=JSON.parse(text)}catch(e){throw new Error('El archivo no contiene JSON válido')}
+    const supported=['V1.5','V1.6','V1.15','V1.17','V1.18','V1.20','V1.21'];
+    if(!data || !supported.includes(data.version) || !data.stores || typeof data.stores!=='object')throw new Error('Formato de respaldo no reconocido');
+    for(const storeName of stores){if(data.stores[storeName]!==undefined && !Array.isArray(data.stores[storeName]))throw new Error('La base '+storeName+' está dañada o no tiene formato de lista')}
+    const summary=stores.map(s=>`${s}: ${(data.stores[s]||[]).length}`).join('\n');
+    if(!confirm('Se reemplazarán los datos actuales por el respaldo.\n\n'+summary+'\n\n¿Desea continuar?'))return;
+    for(const storeName of stores)await replaceStoreFromBackup(storeName,data.stores[storeName]||[]);
+    toast('Respaldo importado correctamente');
+    await updateBrand();
+    await renderAll();
+  }catch(e){
+    console.error('Error importando respaldo:',e);
+    toast('No fue posible importar el respaldo: '+(e.message||e));
+  }
+}
+function openBackup(){setPage('configuracion');setTimeout(()=>showSetting('datos',document.querySelectorAll('.setting-menu button')[1]),50)}
+async function factoryReset(){if(!confirm('¿Está seguro? Se eliminarán TODOS los datos locales. Esta acción no se puede deshacer.'))return;if(!confirm('Confirme nuevamente: eliminar toda la base local.'))return;db.close();indexedDB.deleteDatabase(DB_NAME).onsuccess=()=>location.reload()}
+function downloadBlob(content,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window._toast);window._toast=setTimeout(()=>t.classList.remove('show'),2600)}
+function closeModal(){document.getElementById('modalBack').classList.remove('show');state.selectedEmployee=null;state.quickLevel=null}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
+document.getElementById('modalBack').addEventListener('click',e=>{if(e.target.id==='modalBack')closeModal()});
+document.getElementById('liveDate').addEventListener('change',renderProduction);
+// Eventos de Producción rápida: delegación única y sin onclick inline.
+document.addEventListener('click',async function(ev){
+  const bucket=ev.target.closest('[data-action="register-bucket"]');
+  if(bucket){
+    ev.preventDefault(); ev.stopPropagation();
+    if(bucket.dataset.busy==='1' || bucket.disabled) return;
+    openFillLevelPopup(bucket.dataset.employeeId,bucket.dataset.productId);
+    return;
+  }
+  const level=ev.target.closest('[data-action="select-level"]');
+  if(level){
+    ev.preventDefault(); ev.stopPropagation();
+    if(level.dataset.busy==='1') return;
+    const q=state.quickLevel;
+    if(!q?.employeeId || !q?.productId){toast('No se pudo identificar la colaboradora o el color.');return;}
+    const value=Number(level.dataset.percent||100);
+    if(![100,90,75,50,25,10].includes(value)){toast('Nivel de llenado no válido.');return;}
+    level.dataset.busy='1';
+    document.querySelectorAll('#fillLevelGrid .fill-level-btn').forEach(b=>b.disabled=true);
+    try{
+      const ok=await registerBucket(q.employeeId,q.productId,value);
+      if(ok){
+        state.quickLevel=null;
+        closeModal();
+        await renderProduction();
+        await renderDashboard();
+      }
+    }finally{
+      level.dataset.busy='0';
+      document.querySelectorAll('#fillLevelGrid .fill-level-btn').forEach(b=>b.disabled=false);
+    }
+    return;
+  }
+  const confirmLevel=ev.target.closest('[data-action="confirm-level"]');
+  if(confirmLevel){
+    ev.preventDefault(); ev.stopPropagation();
+    if(confirmLevel.dataset.busy==='1') return;
+    confirmLevel.dataset.busy='1'; confirmLevel.disabled=true;
+    try{await confirmLevelAndRegister();}
+    finally{confirmLevel.dataset.busy='0'; confirmLevel.disabled=false;}
+    return;
+  }
+  const closeLevel=ev.target.closest('[data-action="close-level-popup"]');
+  if(closeLevel){ev.preventDefault();ev.stopPropagation();state.quickLevel=null;openQuick(state.selectedEmployee||'');return;}
+  const undo=ev.target.closest('[data-action="undo-last"]');
+  if(undo){
+    ev.preventDefault(); ev.stopPropagation();
+    if(undo.dataset.busy==='1') return;
+    undo.dataset.busy='1';undo.disabled=true;
+    try{await undoLast(undo.dataset.employeeId);}finally{undo.dataset.busy='0';undo.disabled=false;}
+    return;
+  }
+  const hist=ev.target.closest('[data-action="employee-history"]');
+  if(hist){ev.preventDefault();ev.stopPropagation();await showEmployeeHistory(hist.dataset.employeeId);return;}
+  const close=ev.target.closest('[data-action="close-modal"]');
+  if(close){ev.preventDefault();closeModal();return;}
+});
+function setToday(){document.getElementById('liveDate').value=today();renderProduction()}
+// Compatibilidad con botones inline: todas las acciones quedan disponibles globalmente.
+Object.assign(window,{
+ setPage,openEmployeeModal,saveEmployee,deleteEmployee,openMesaModal,saveMesa,deleteMesa,openFillLevelPopup,confirmLevelAndRegister,
+ openProductModal,saveProduct,deleteProduct,registerBucket,undoLast,showEmployeeHistory,closeModal,
+ renderEmployees,renderProduction,renderDashboard,removeLogo,saveConfigEmpresa,saveOperation,
+ exportBackup,importBackup,openBackup,factoryReset,showSetting,setToday
+});
+init();
+
+/* ===== V1.22: revisión de performance con foto, nombre y ranking ===== */
+async function initPerformanceReview(){
+  try{
+    const sel=document.getElementById('prEmployee');
+    if(!sel)return;
+    const {es}=await maps();
+    const old=sel.value;
+    sel.innerHTML='<option value="">Seleccione un colaborador</option>'+
+      es.filter(e=>e.estado==='Activo').sort((a,b)=>String(a.nombreCompleto||'').localeCompare(String(b.nombreCompleto||''),'es'))
+      .map(e=>`<option value="${esc(e.id)}">${esc(e.nombreCompleto||e.nombre||'')} · ${esc(e.codigo||'')}</option>`).join('');
+    if(old)sel.value=old;
+    if(!sel.value && es.length)sel.value=es.filter(e=>e.estado==='Activo')[0]?.id||'';
+    sel.onchange=renderPerformanceReview;
+    document.getElementById('prMetric').onchange=renderPerformanceReview;
+    await renderPerformanceReview();
+  }catch(e){console.error(e)}
+}
+async function renderPerformanceReview(){
+  try{
+    const from=document.getElementById('rFrom')?.value, to=document.getElementById('rTo')?.value;
+    if(!from||!to)return;
+    const selected=document.getElementById('prEmployee')?.value;
+    const metric=document.getElementById('prMetric')?.value||'buckets';
+    const ps=await getFilteredReport();
+    const {es}=await maps(), em=new Map(es.map(e=>[e.id,e]));
+    const groups=new Map();
+    ps.forEach(x=>{
+      const id=x.colaboradorId,e=em.get(id)||{};
+      let g=groups.get(id);
+      if(!g)g={id,name:e.nombreCompleto||'Colaborador no disponible',code:e.codigo||'—',foto:e.foto||'',buckets:0,kg:0,times:[]};
+      g.buckets+=Number(x.cantidad||1);g.kg+=Number(x.pesoEstimado||0);
+      const dt=reportEventDateTime(x);if(dt)g.times.push(dt.getTime());
+      groups.set(id,g);
+    });
+    const rows=[...groups.values()].map(g=>{
+      const hours=g.times.length>1?(Math.max(...g.times)-Math.min(...g.times))/3600000:0;
+      return {...g,hours,speed:hours>0?g.buckets/hours:0};
+    });
+    rows.sort((a,b)=>(b[metric]-a[metric])||a.name.localeCompare(b.name,'es'));
+    const selectedRow=rows.find(x=>String(x.id)===String(selected));
+    const rank=selectedRow?rows.findIndex(x=>x.id===selectedRow.id)+1:0;
+    const total=rows.length;
+    const avgBuckets=total?rows.reduce((a,x)=>a+x.buckets,0)/total:0;
+    const avgSpeed=total?rows.reduce((a,x)=>a+x.speed,0)/total:0;
+    const avgKg=total?rows.reduce((a,x)=>a+x.kg,0)/total:0;
+    const profile=document.getElementById('prProfile');
+    if(selectedRow){
+      const photo=selectedRow.foto?`<img src="${esc(selectedRow.foto)}" alt="Foto de ${esc(selectedRow.name)}">`:initials(selectedRow.name);
+      const value=metric==='speed'?selectedRow.speed:metric==='kg'?selectedRow.kg:selectedRow.buckets;
+      const avg=metric==='speed'?avgSpeed:metric==='kg'?avgKg:avgBuckets;
+      const diff=avg?((value-avg)/avg*100):0;
+      const sign=diff>=0?'+':'';
+      profile.innerHTML=`<div class="performance-profile">
+        <div class="photo">${photo}</div>
+        <div>
+          <div class="name">${esc(selectedRow.name)}</div>
+          <div>${esc(selectedRow.code)}</div>
+          <div class="rank">🏆 Puesto ${rank} de ${total}</div>
+          <div class="metrics">
+            <div class="metric"><b>${fmt(selectedRow.buckets)}</b><span>Baldes</span></div>
+            <div class="metric"><b>${kg(selectedRow.kg)}</b><span>Kilos</span></div>
+            <div class="metric"><b>${formatDec(selectedRow.speed,2)} bal/h</b><span>Velocidad</span></div>
+            <div class="metric"><b>${sign}${formatDec(diff,1)}%</b><span>vs. promedio del grupo</span></div>
+          </div>
+        </div>
+      </div>`;
+    }else profile.innerHTML='<div class="empty">Seleccione un colaborador para mostrar su ficha comparativa.</div>';
+
+    document.getElementById('prTable').innerHTML=rows.length?rows.map((x,i)=>{
+      const isSel=selectedRow&&x.id===selectedRow.id;
+      const v=metric==='speed'?x.speed:metric==='kg'?x.kg:x.buckets;
+      const av=metric==='speed'?avgSpeed:metric==='kg'?avgKg:avgBuckets;
+      const d=av?((v-av)/av*100):0;
+      const sign=d>=0?'+':'';
+      const photo=x.foto?`<img src="${esc(x.foto)}" style="width:38px;height:38px;border-radius:50%;object-fit:cover">`:initials(x.name);
+      return `<tr class="${isSel?'rank-current':''}">
+        <td class="${i===0?'rank-first':''}">${i+1}${i===0?' 🥇':''}</td>
+        <td><div class="avatar" style="width:38px;height:38px;font-size:11px;margin:0">${photo}</div></td>
+        <td><b>${esc(x.name)}</b><br><span style="font-size:11px;color:var(--muted)">${esc(x.code)}</span></td>
+        <td>${fmt(x.buckets)}</td><td>${kg(x.kg)}</td><td>${formatDec(x.speed,2)} bal/h</td>
+        <td>${sign}${formatDec(d,1)}%</td>
+      </tr>`;
+    }).join(''):'<tr><td colspan="7"><div class="empty">No hay producción para comparar en el rango seleccionado.</div></td></tr>';
+    document.getElementById('prNote').textContent=rows.length?
+      `Rango: ${from} al ${to} · Ranking calculado con ${metric==='speed'?'velocidad promedio':metric==='kg'?'kilos':'baldes'} entre los colaboradores con producción en el período. La fila resaltada corresponde al colaborador seleccionado.`:
+      'Sin datos para el período seleccionado.';
+  }catch(e){console.error('renderPerformanceReview:',e);toast('No fue posible calcular el ranking: '+(e.message||e))}
+}
+
+</script>
+</body>
+</html>
